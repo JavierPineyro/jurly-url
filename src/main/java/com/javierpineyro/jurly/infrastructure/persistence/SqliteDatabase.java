@@ -27,4 +27,9 @@ public class SqliteDatabase implements IUrlRepository {
         return springUrlRepository.findByShorted(shortUrl)
                 .map((entity)-> new Url(entity.getOriginal(), entity.getShorted()));
     }
+
+    @Override
+    public Optional<String> checkIfAlreadyExist(String shorted) {
+        return springUrlRepository.checkIfAlreadyExist(shorted);
+    }
 }

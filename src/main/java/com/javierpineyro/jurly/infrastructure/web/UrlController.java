@@ -8,7 +8,7 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/api")
+//@RequestMapping("/api")
 public class UrlController {
 
     private final UrlService urlService;
@@ -17,13 +17,19 @@ public class UrlController {
         this.urlService = urlService;
     }
 
-    @PostMapping("/short")
+    @PostMapping("/api/short")
     public ResponseEntity<?> shortenUrl(@Valid @RequestBody UrlRequest urlReq, BindingResult bindingResult){
         if(bindingResult.hasErrors()){
             return ResponseEntity.badRequest().body(bindingResult.getAllErrors());
         }
-        String shortedUrl = urlService.shorten(urlReq.getOriginal());
-        return ResponseEntity.ok(shortedUrl);
+
+        try{
+            String shortedUrl = urlService.shorten(urlReq.getOriginal(), urlReq.getSlug());
+            return ResponseEntity.ok(shortedUrl);
+        } catch (RuntimeException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
+
     }
 
     @GetMapping("/{shorted}")

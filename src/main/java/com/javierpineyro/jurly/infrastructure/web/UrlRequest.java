@@ -9,7 +9,11 @@ public class UrlRequest {
     @Pattern(regexp = "^(http|https)://.*$", message = "La URL debe comenzar con http o https")
     private String original;
 
-    public UrlRequest(String original){
+    @NotBlank(message = "El slug no puede estar vacío")
+    private String slug;
+
+    public UrlRequest(String original, String slug){
+        this.slug = slug;
         this.original = original;
     }
 
@@ -20,4 +24,11 @@ public class UrlRequest {
         this.original = originalUrl;
     }
 
+    public String getSlug() {
+        return this.slug;
+    }
+
+    public void setSlug(String slug) {
+        this.slug = slug;
+    }
 }

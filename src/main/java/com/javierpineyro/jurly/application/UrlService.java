@@ -3,6 +3,7 @@ package com.javierpineyro.jurly.application;
 import com.javierpineyro.jurly.domain.IUrlRepository;
 import com.javierpineyro.jurly.domain.Url;
 
+import java.util.Optional;
 import java.util.UUID;
 
 public class UrlService {
@@ -12,10 +13,16 @@ public class UrlService {
         this.urlRepository = urlRepository;
     }
 
-    public String shorten (String originalUrl){
-        String shortedUrl = UUID.randomUUID().toString().substring(0,6);
-        urlRepository.save(new Url(originalUrl, shortedUrl));
-        return shortedUrl;
+    public String shorten (String originalUrl, String slugUrl){
+        Optional<String> slugAlreadyExist = urlRepository.checkIfAlreadyExist(slugUrl);
+
+        if(!slugAlreadyExist.isEmpty()){
+            String message = String.format("El SLUG: %s ya existe, debe de ser un slug único", slugUrl);
+            throw new RuntimeException(message);
+        }
+
+        urlRepository.save(new Url(originalUrl, slugUrl));
+        return slugUrl;
     }
 
     public String getOriginalUrl(String shortUrl){
@@ -23,6 +30,4 @@ public class UrlService {
                 .map(Url::original)
                 .orElseThrow(()-> new IllegalArgumentException("Short URL not found"));
     }
-
-
 }
